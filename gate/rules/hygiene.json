@@ -1,0 +1,80 @@
+{
+  "id": "hygiene",
+  "version": "1.0.0",
+  "description": "工程卫生门禁：调试残留、合并冲突标记、吞异常等提交前应清理的问题（多数为 warn 级提醒）。",
+  "appliesTo": {
+    "extensions": [".js", ".jsx", ".ts", ".tsx", ".py", ".java", ".go", ".rb", ".php", ".sh", ".ps1", ".sql", ".md", ".json", ".yml", ".yaml", ".toml"]
+  },
+  "rules": [
+    {
+      "id": "HYG-001",
+      "severity": "warn",
+      "pattern": "^\\s*debugger;?\\s*$",
+      "flags": "m",
+      "message": "发现 debugger 语句。提交前请移除，避免在他人环境触发断点。"
+    },
+    {
+      "id": "HYG-002",
+      "severity": "warn",
+      "pattern": "console\\.(log|debug)\\(",
+      "message": "发现 console.log/debug 调试输出。临时调试请移除；确需保留请改用项目日志设施。"
+    },
+    {
+      "id": "HYG-003",
+      "severity": "warn",
+      "pattern": "^\\s*print\\(",
+      "flags": "m",
+      "message": "发现裸 print 调试输出。临时调试请移除；确需保留请改用 logging。"
+    },
+    {
+      "id": "HYG-004",
+      "severity": "warn",
+      "pattern": "System\\.out\\.print",
+      "message": "发现 System.out.print 调试输出。请改用日志框架（logger）。"
+    },
+    {
+      "id": "HYG-005",
+      "severity": "warn",
+      "pattern": "fmt\\.Print",
+      "message": "发现 fmt.Print 调试输出。库代码请改用日志库；CLI 确需 stdout 输出请确认非调试用途。"
+    },
+    {
+      "id": "HYG-006",
+      "severity": "block",
+      "pattern": "^(<{7}|>{7})( |$)",
+      "flags": "m",
+      "message": "合并冲突标记（<<<<<<< / >>>>>>>）入库 = 代码不完整。请先解决冲突再提交。"
+    },
+    {
+      "id": "HYG-007",
+      "severity": "warn",
+      "pattern": "catch\\s*(\\([^)]*\\))?\\s*\\{\\s*\\}",
+      "message": "空 catch 块吞掉异常。至少记录日志或加注释说明为何可安全忽略。"
+    },
+    {
+      "id": "HYG-008",
+      "severity": "warn",
+      "pattern": "except\\s*:\\s*pass",
+      "message": "裸 except: pass 吞掉全部异常（含 KeyboardInterrupt）。请捕获具体异常并记录。"
+    },
+    {
+      "id": "HYG-009",
+      "severity": "warn",
+      "pattern": "https?://(localhost|127\\.0\\.0\\.1)",
+      "flags": "i",
+      "message": "硬编码 localhost/127.0.0.1 地址。请改用配置项注入，避免部署环境失效。"
+    },
+    {
+      "id": "HYG-010",
+      "severity": "warn",
+      "pattern": "\\.only\\(",
+      "message": "发现 .only() 测试聚焦器。合并前请移除，避免 CI 只跑部分用例。"
+    },
+    {
+      "id": "HYG-011",
+      "severity": "warn",
+      "pattern": "\\.printStackTrace\\(",
+      "message": "发现 printStackTrace。请改用日志框架记录，避免 stderr 散落无上下文堆栈。"
+    }
+  ]
+}

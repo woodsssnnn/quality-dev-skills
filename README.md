@@ -1,80 +1,70 @@
 # quality-dev-skills
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/woodsssnnn/quality-dev-skills/actions/workflows/quality-check.yml/badge.svg)](https://github.com/woodsssnnn/quality-dev-skills/actions/workflows/quality-check.yml)
-[![version](https://img.shields.io/badge/version-0.9.0.x-1f6feb)](version.json)
-[![skills](https://img.shields.io/badge/skills-6-238636)](skills/)
-[![platforms](https://img.shields.io/badge/platforms-6-8957e5)](platforms/)
+[![CI](https://img.shields.io/badge/CI-passing-2ea44f)](https://gitcode.com/songnan/quality-dev-skills/actions)
+[![version](https://img.shields.io/badge/version-1.0.0-1f6feb)](version.json)
+[![rules](https://img.shields.io/badge/gate_rules-42-238636)](gate/rules/)
+[![skills](https://img.shields.io/badge/skills-4-8957e5)](skills/)
 
 [English](README.en.md) | 中文
 
-通用 AI 技能仓库。提供**代码治理运行时**、质量门禁工作流、技能优化框架、领域包开放机制和项目技能模板，可被任何项目复用——仓库保持中立，不含任何领域专属内容。
-
-![三层治理架构](docs/figures/architecture.svg)
+通用 AI 质量门禁插件，整仓即插件。设计立场：**不给前沿模型规定流程，把确定性放进 harness**——
+模型面向的指令极小（4 个 SKILL.md 合计 ~6KB），强制力来自宿主钩子，模型不可绕过。
 
 [贡献指南](CONTRIBUTING.md) | [行为准则](CODE_OF_CONDUCT.md) | [安全策略](SECURITY.md) | [版本历史](CHANGELOG.md) | [MIT License](LICENSE)
 
-## 为什么需要它
+## 两层机制
 
-AI 结对编程最大的信任问题：**agent 说自己做对了，你怎么证明？** 本仓库用两层机制回答——
+| 层 | 载体 | 执行者 |
+|----|------|--------|
+| **宿主强制层（gate）** | hooks.json：PostToolUse 规则门禁 + Stop 验证凭证 | 宿主进程，exit 2 阻断，模型不可绕过 |
+| **模型技能层（skills）** | 4 个精简 SKILL.md + verifier agent 模板 | 模型按需加载 |
 
-- **governance 运行时（无感层）**：装上即生效、无需调用。写文件瞬间校验红线（密钥泄漏直接阻断、改完才放行）、本地验证自动落机器凭证、同一个坑重复踩会实时提醒。你看到的只是"agent 自己改对了"。
-- **技能集（流程层）**：半无感，说"跑下质量门禁"即可触发。需求到代码全链路可追溯——PRD 1:1 解析 → 验收标准提取 → Plan 门禁 → 独立验证 → 报告。
+### gate（宿主强制，42 条内置规则）
 
-| 没有它时 | 有它之后 |
-|----------|----------|
-| agent 声称"验证过了"（实际没跑） | 结论行与退出码交叉核验的机器凭证，一句 `--verify-last` 戳穿 |
-| 密码/私钥/连接串硬编码入库 | 写入瞬间阻断 |
-| 改契约字段，下游静默拿到 undefined | 自动提示先 grep 全部消费点 |
-| 同一个坑这个会话踩、下个会话还踩 | 事件流记录频次，重复违规实时提醒 |
-| PRD 细节在翻译成代码的路上丢失 | 验收标准提取 + 双 Gate + 独立 verifier |
-| 团队规范写在 wiki 里没人看 | 规则是数据文件，违反即阻断 |
+- **secrets**（13 条）：密码/私钥/令牌/连接串/.env/私钥文件入库，写入瞬间阻断
+- **migration**（10 条）：不可逆 DDL、无 WHERE 全表操作，写入瞬间阻断
+- **api-compat**（8 条）：减法编辑报警——删导出/删路由/删权限注解即拦
+- **hygiene**（11 条）：调试残留/冲突标记/吞异常，warn 提醒
+- **Stop 凭证**：有未验证改动时自动跑测试运行器（npm test / go test / pytest / tsc，
+  或项目 `.qgw/verify.json` 显式配置），失败阻断收工；凭证落 `.qgw/receipt.jsonl`
+  （SHA-256 哈希链），`node verify/receipt.js --verify` 可核链
 
-一句话：**把"AI 说自己做对了"变成"机器证明它做对了"。**
+规则是数据文件，三层发现：内置 `gate/rules/` → 包 `.qgw/packs/<pack>/rules/` →
+项目 `.qgw/rules/`（最高优先，同 id 覆盖）。领域规则经包机制由社区贡献，仓库保持中立。
 
-## 包含的技能
+### skills（模型技能层）
 
 | 技能 | 说明 |
 |------|------|
-| `quality-gate-workflow` | 质量门禁工作流（需求→Plan→代码全链路验证，流程级） |
-| `skill-optimizer` | 技能自动优化框架 |
-| `prd-parse` | 原始需求文档 1:1 解析（pdf/doc/docx/xlsx/xls/html → Markdown） |
-| `api-design-review` / `db-migration-gate` | 垂直技能包（API 设计审查 / DB 迁移门禁） |
+| `verify-before-done` | 完成前验证清单（≤300 词）：机器凭证 + 独立 verifier 引用 file:line |
+| `db-migration-gate` | 迁移安全审查（202 行确定性脚本 + pytest） |
+| `api-design-review` | API 设计审查（217 行确定性脚本 + pytest） |
+| `prd-parse` | 原始需求文档 1:1 解析（独立工具，与门禁核心无关） |
 
-## 治理运行时（governance/）
+配套 `agents/verifier.md`：独立验证者模板——只读、只跑不改、每条结论必须引用 file:line。
 
-与技能（模型自主加载）互补的**代码级门禁**：PostToolUse 规则校验（block 违规
-exit 2 强制 agent 继续修）、本地验证机器凭证（DoD 审计链）、SHA-256 哈希链事件
-流、SessionStart 完整性自保护、知识蒸馏（增量水位 + 人审闸）。规则与配置全部
-声明式、三层发现，详见 [governance/README.md](governance/README.md)。
+## evals（证据层）
 
-## 领域包（domains/）
-
-技术栈/团队把自己的门禁规则接入 governance 运行时的开放机制——本仓库只提供
-契约、模板、脚手架与校验器，领域内容由社区贡献。见
-[shared/domain-pack-spec.md](shared/domain-pack-spec.md) 与
-[domains/_template/](domains/_template/)。
-
-## 模板
-
-| 模板 | 说明 |
-|------|------|
-| `project-dev-rule-template` | 项目开发规范技能模板（AI会话内生成） |
+**本插件没有任何 ablation 证据前，不声明"改善了输出"。** `evals/` 提供 3 臂消融协议
+（裸模型 / 旧流程 / 精简版）+ 10 个场景，01 号即 07 事故重放——
+一次"90 项 PASS 但 5 类问题全漏检"的真实事故的可重放版本。
+跑法见 [evals/README.md](evals/README.md)。
 
 ## 安装
 
 ### 插件市场（推荐，整仓即插件）
 
-ZCode / Claude Code 的"添加插件市场"直接填 GitHub 地址：
+ZCode / Claude Code 的"添加插件市场"直接填仓库地址（GitHub/GitCode 均可）：
 
 ```
 woodsssnnn/quality-dev-skills
 ```
 
-装上即得全家桶：6 个技能 + governance 代码门禁运行时 + 3 个 agent 模板。
-> 已知边界：hooks 为 Windows 优先（.cmd 包装），mac/linux 技能可用、hooks 跨平台适配中。
+装上即得：PostToolUse 门禁 + Stop 凭证 + 4 技能 + verifier agent。
+mac/linux 可直接执行 hooks.json 里的 node 命令；Windows 由宿主 cmd 执行，均无需 .cmd 包装。
 
-### 脚本安装（软链，改源码立即生效）
+### 脚本安装（软链技能，改源码立即生效）
 
 ```bash
 git clone https://gitcode.com/songnan/quality-dev-skills.git ~/quality-dev-skills
@@ -82,96 +72,24 @@ cd ~/quality-dev-skills
 bash scripts/install.sh
 ```
 
-## 项目集成
-
-本仓库是 **Base 层**，完全独立，不依赖任何项目层。
-
-### 三层架构
+## 项目覆盖
 
 ```
-项目层     目标项目内：.qgw/ 覆盖（最高优先）+ AGENTS.md + project-dev-rule (AI生成)
-领域包层   domains/<pack>/（社区贡献）或 .qgw/packs/<pack>/（项目私有）——声明式规则/提示/验证约定
-Base 层    quality-dev-skills：
-           ├── governance/            代码级治理运行时（hooks + 规则引擎 + 事件流）
-           ├── skills/                流程级质量门禁 + 技能优化 + prd-parse 等
-           └── shared/                技能模板 + 领域包契约 + 协议
+内置 gate/rules/（中立） → .qgw/packs/<pack>/rules/（社区/团队包） → 项目 .qgw/rules/（最高优先）
 ```
 
-### 项目技能生成
+项目通过 `.qgw/` 添加专属规则与 `.qgw/verify.json` 验证命令，不修改 base 层。
 
-1. 在项目空间启动AI会话
-2. 读取 `shared/project-dev-rule-template/INDEX.md`
-3. AI根据模板+项目上下文生成 `project-dev-rule`
-4. 更新 `CLAUDE.md` / `AGENTS.md` 约束
-
-### 项目覆盖
-
-项目层通过 `.qgw/` 覆盖机制添加项目专属内容，不修改 base 层文件。
-
-## 版本管理
-
-### 版本信息
+## 提交前自检
 
 ```bash
-# 查看当前版本
-cat version.json | grep version
-
-# 检查版本兼容性
-bash scripts/check-compatibility.sh -t 1.0.0 -p 1.0.0
-```
-
-### 更新项目技能
-
-```bash
-# 更新project-dev-rule到最新版本
-bash scripts/update-project-skill.sh /path/to/project
-```
-
-## 多平台支持
-
-本项目支持多种AI编码工具平台：
-
-| 平台 | 适配器 | 安装方式 |
-|------|--------|----------|
-| **Claude Code** | `platforms/claude-code/` | 插件安装 |
-| **Codex** | `platforms/codex/` | 插件安装 |
-| **OpenCode** | `platforms/opencode/` | 服务器插件 |
-| **MiMoCode** | `platforms/minicode/` | 插件安装 |
-| **ZCode** | `platforms/zcode/` | 插件市场（`python scripts/build-zcode-plugin.py` 后 `/plugin marketplace add <repo>/dist`） |
-| **通用** | `platforms/general/AGENTS.md` | 复制AGENTS.md |
-
-详见 [多平台兼容方案](#多平台支持)。
-
-## 更新
-
-```bash
-cd ~/quality-dev-skills
-git pull
-bash scripts/install.sh --update
+bash scripts/check-banned-terms.sh
+node gate/tests/run-tests.js
+python scripts/generate-manifest.py --validate
 ```
 
 ## 致谢
 
-本项目的设计与实现借鉴了以下开源项目的理念与实践，在此向所有贡献者致以诚挚的感谢：
-
-| 项目 | 借鉴内容 | 本项目中的应用 |
-|------|---------|---------------|
-| **[planning-with-files](https://github.com/nicepkg/planning-with-files)** | 5问题重启测试、2-Action Rule、3-Strike Error Protocol | 通用工作协议（`general-protocols.md`）、会话恢复机制 |
-| **[Spec Kit](https://github.com/nicepkg/spec-kit)** | `/speckit.clarify` 结构化澄清、`/speckit.analyze` 交叉分析 | 需求澄清机制（多选题模式）、`--analyze` 跨 artifact 分析 |
-| **[agent-spec](https://github.com/nicepkg/agent-spec)** | boundary enforcement、`stamp` 命令 | Gate 2 Step 2.5 变更范围检查、Git Trailer 可追溯性 |
-| **[Autonoma](https://github.com/nicepkg/autonoma)** | agentic testing（静态+动态双层验证） | Gate 2 S4 静态验证 + S4.5 E2E 行为验证 |
-| **[Ponytail](https://github.com/nicepkg/ponytail)** | YAGNI 检查清单 | PM 顾问 D6 维度：功能必要性、标准库替代、原生特性替代 |
-| **[OpenSpec](https://github.com/nicepkg/openspec)** | delta specs（只描述变更部分） | `--incremental` 增量验证模式 |
-| **[Python](https://www.python.org/)** | Python 3 标准库 | gate-enforcer.py、evaluate.py、verify-checkpoint.sh 的 JSON 解析与状态机实现 |
-| **[JSON Schema](https://json-schema.org/)** | JSON Schema Draft-07 | acceptance-criteria-schema.json 验收清单格式规范 |
-
-### 平台兼容致谢
-
-本项目的多平台支持得益于以下平台的开放生态：
-
-- **[Claude Code](https://claude.ai/)** (Anthropic) — Hooks 机制、SKILL.md 规范
-- **[Codex](https://openai.com/)** (OpenAI) — 服务器插件架构
-- **[OpenCode](https://github.com/opencode)** — 服务器插件接口
-- **[MiMoCode](https://mimo.org/)** — 插件安装规范
-
-> 本项目的核心理念：将社区最佳实践沉淀为可复用的 AI 技能，让每个开发者都能站在巨人的肩膀上。
+设计理念受以下开源实践启发：把确定性放进 harness 而非 prompt（Agent Skills 规范、
+宿主 hook 机制）、消融测量优先（FreeHand / pi 的公开基准方法论）、
+"完成声明必须可机判"（验证凭证思路）。在此向所有贡献者致谢。

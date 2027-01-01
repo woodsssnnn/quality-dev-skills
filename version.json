@@ -1,249 +1,30 @@
 {
-  "template": {
-    "name": "project-dev-rule-template",
-    "version": "0.9.0.0",
-    "description": "项目开发规范技能模板",
-    "compatibility": {
-      "min_project_version": "0.5.0.0",
-      "max_project_version": "1.0.0.0"
-    }
+  "version": "1.0.0.0",
+  "date": "2027-01-01",
+  "description": "精简质量门禁插件：宿主强制 gate + Stop 哈希链凭证 + 4 精简技能 + verifier 模板 + 消融基准",
+  "components": {
+    "gate": { "version": "1.0.0.0", "description": "宿主强制门禁（PostToolUse 规则引擎，42 条内置规则，三层发现）" },
+    "verify": { "version": "1.0.0.0", "description": "Stop 验证凭证（测试运行器自动检测 + SHA-256 哈希链 receipt）" },
+    "agents": { "version": "1.0.0.0", "description": "verifier 独立验证者模板" },
+    "evals": { "version": "1.0.0.0", "description": "3 臂消融协议 + 10 个场景（01=07 事故重放）" }
   },
   "skills": {
-    "quality-gate-workflow": {
-      "version": "0.9.0.0",
-      "description": "质量门禁工作流"
-    },
-    "skill-optimizer": {
-      "version": "0.9.0.0",
-      "description": "技能自动优化框架"
-    },
-    "qgw-init": {
-      "version": "0.9.0.1",
-      "description": "项目初始化引导技能"
-    },
-    "api-design-review": {
-      "version": "0.9.0.0",
-      "description": "API 设计审查门禁"
-    },
-    "db-migration-gate": {
-      "version": "0.9.0.0",
-      "description": "数据库迁移质量门禁"
-    },
-    "prd-parse": {
-      "version": "0.9.0.0",
-      "description": "原始需求文档 1:1 解析"
-    }
-  },
-  "governance": {
-    "version": "0.9.0.0",
-    "description": "通用代码治理运行时（hooks 门禁/声明式规则引擎/事件流/判题机/领域包契约）"
+    "verify-before-done": { "version": "1.0.0.0", "description": "完成前验证清单" },
+    "db-migration-gate": { "version": "1.0.0.0", "description": "数据库迁移安全审查" },
+    "api-design-review": { "version": "1.0.0.0", "description": "API 设计审查门禁" },
+    "prd-parse": { "version": "1.0.0.0", "description": "原始需求文档 1:1 解析" }
   },
   "changelog": [
     {
-      "version": "0.9.0.3",
-      "date": "2026-10-19",
+      "version": "1.0.0.0",
+      "date": "2027-01-01",
       "changes": [
-        "P0: GitHub 分发一等公民——仓库根本身声明为自包含插件（根双清单 + 全部能力指向仓库内路径），ZCode/Claude Code 市场一行安装全家桶（6 技能 + governance hooks/agents）",
-        "P1: 根 hooks 适配层（实现唯一原则：注册转发至 governance/hooks，双清单场景不重复执行）；根市场清单收敛为单一根插件条目（防 hooks 双跑）",
-        "P2: 已知边界如实声明：hooks 为 Windows 优先（.cmd 包装），跨平台适配待实验（ZCode 带引号变量不展开的坑已记录）",
-        "README 双语与 qgw-init 平台文档同步 GitHub 安装方式；dist 构建保留为拆分安装路径"
-      ]
-    },
-    {
-      "version": "0.9.0.2",
-      "date": "2026-10-19",
-      "changes": [
-        "P0: 修复 CI 存量红灯——check-compatibility.sh 的 return -1 改为 stdout 传值（shell 返回码 0-255，-lt 0 判断原本静默失效）+ 引号加固；quality-check.yml PowerShell job 预声明解析变量；补 workflow_call 使 release.yml 可复用调用",
-        "P1: 输出品牌规范 shared/output-brand.md（报头/语义 emoji/进度条/页脚/机器输出豁免），套用到全部对话内可见输出：governance 五个 CLI、report-generator 六种报告（38 测试全过）、prd-parse、领域包工具、ban-scan、turn-stats 紧凑前缀",
-        "P1: 仓库门面——README 徽章行（License/CI/version/skills/platforms）、深色风格三层架构 SVG（docs/figures/architecture.svg）、Mermaid 源（docs/architecture.mermaid）、双语同步",
-        "P2: CONTRIBUTING 技能开发规范挂接输出品牌要求；修复 docs/test 旧文档 2 处断链"
-      ]
-    },
-    {
-      "version": "0.9.0.1",
-      "date": "2026-10-19",
-      "changes": [
-        "P1: 新增 platforms/zcode/ 适配器（.zcode-plugin/plugin.json + AGENTS.md），qgw-init 平台检测与 platform-configs.md 同步支持 ZCode",
-        "P1: 新增 scripts/build-zcode-plugin.py——构建自包含 ZCode 插件市场（dist/：技能插件 + governance 插件 + 市场清单），规避宿主缓存拷贝导致的外部相对路径失效",
-        "P2: 根 marketplace.json 增加技能插件条目（实验性直连，缓存场景推荐 dist 构建）",
-        "README 多平台表补 ZCode 行"
-      ]
-    },
-    {
-      "version": "0.9.0.0",
-      "date": "2026-10-19",
-      "changes": [
-        "P0: 新增 governance/ 通用代码治理运行时——PostToolUse 规则门禁（block→exit 2）、声明式规则引擎（三层发现：项目 .qgw/ > 领域包 > 内置中立规则）、verify 机器凭证（DoD 审计链）、SHA-256 哈希链事件流、SessionStart 完整性自保护、提示限频、Stop 轮统计（仅 stderr）",
-        "P0: 领域包开放机制——shared/domain-pack-spec.md 契约 + domains/_template/ 脚手架 + create-domain-pack.py 一键生成 + validate-domain-pack.py 校验（CI 覆盖），零内置领域内容，保持仓库中立",
-        "P0: 新增 prd-parse 技能——pdf/doc/docx/xlsx/xls/html → 1:1 Markdown（docx/xlsx/html 零依赖；实体扩展防护；manifest 明示边界绝不静默丢）",
-        "P1: governance/agents/ 三权分立中立模板（reviewer 验收三态+凭证核对 / verifier 只跑不改+结论可机判 / db-migrator 五步验证）",
-        "P1: governance 知识工程工具链——verify-links md 内链校验、blast-radius 符号影响面分析、distill-scope 蒸馏范围（增量水位+人审闸）",
-        "P1: qgw-init 新增 Step 4.7 governance 门禁装配引导；知识工程工具并入事件流闭环",
-        "P2: 全仓中立化清理（示例措辞/示例配置/客户名）+ 禁词扫描门禁（check-banned-terms.sh，本地与 CI 共用）",
-        "P2: 版本一致性修复——全部技能 frontmatter/platforms manifest 统一 0.9.0.0；修复 platforms/minicode 目录异常",
-        "测试: governance 自测 25 项（模块级+hook 端到端）；存量 pytest 210 项不受影响"
-      ]
-    },
-    {
-      "version": "0.8.3.0",
-      "date": "2026-06-20",
-      "changes": [
-        "P0: Plan 优先级分级（P0/P1/P2）+ Bug 阻塞传播 + Schema v1.3",
-        "P0: Knowledge Compounding 闭环（evolve-engine.py + P5-evolve/S5-evolve 步骤）",
-        "P0: 引擎交互降噪（auto-complete P0/S0/P1-check + progress-renderer 进度条）",
-        "P1: 网状生命周期（10 入口点 + 9 跳转规则 + lifecycle-graph.md）",
-        "P2: SKILL.md 入口点导航 + smart-inference 增强",
-        "P2: engine-interaction.md 统一引擎交互协议",
-        "测试总数: 189 → 210（+21：priority 10 + bug-block 9 + auto-complete 7 + progress 6 + evolve 12 + evolve-integration 7 = 51 新增，部分旧测试调整）"
-      ]
-    },
-    {
-      "version": "0.8.2.0",
-      "date": "2026-06-20",
-      "changes": [
-        "P0: 新建 report-generator.py — 6 种报告自动生成（plan-completeness/gate1-verifier/audit/debug-fix/session-summary/prd-impact）",
-        "P0: gate-enforcer.py 集成报告钩子（complete/prd-changed 时自动生成报告，warn-only 不阻断）",
-        "P1: 新建 api-design-review pytest 测试套件（17 用例，覆盖 URL 命名/HTTP 方法/响应码/分页/边缘场景）",
-        "P1: 新建 db-migration-gate pytest 测试套件（13 用例，覆盖文件名/DROP/down 脚本/TRUNCATE/DDL+DML 混合）",
-        "P2: Eval 场景补全：qgw-init 3 个、api-design-review 2 个、db-migration-gate 2 个、quality-gate-workflow 2 个（共 9 个新场景）",
-        "P2: 新增 prd-changed / plan-tweak eval 场景覆盖新功能",
-        "P3: 平台适配增强：claude-code/codex/minocode 版本号同步 0.6.0.0→0.8.2.0",
-        "P3: general/AGENTS.md 增强：完整 5 技能清单 + 参数矩阵 + 工作模式 + 强度级别",
-        "P3: 新增 platforms/qoder/ 平台适配（plugin.json + AGENTS.md）",
-        "P3: skill-manifest.json platforms 字段追加 qoder",
-        "测试总数: 115 → 189（+74：report-generator 38 + gate-enforcer 钩子 6 + api 17 + migration 13）"
-      ]
-    },
-    {
-      "version": "0.8.0.1",
-      "date": "2026-06-19",
-      "changes": [
-        "P0: 修复 smoke-test.ps1 / validate-all.ps1 硬编码绝对路径，改为动态推断",
-        "P1: 补全 skill-optimizer CHANGELOG (0.7.0.0/0.7.1.0/0.8.0.0)",
-        "P1: 新建 api-design-review / db-migration-gate CHANGELOG.md",
-        "P1: 3 个核心 SKILL.md 补齐 category / triggers / integration frontmatter",
-        "P2: CI shell-check 移除 || true 静默失败，新增 powershell-check job",
-        "P2: release.yml validate-changelog 改为阻断式检查",
-        "P2: health-check.sh grep -oP 改为 grep -oE 兼容 macOS",
-        "P2: check-compatibility.sh 支持 4 级版本号 + set -euo pipefail",
-        "P2: run-evals.ps1 Phase 2 补充 plan-tweak CLI 冒烟测试",
-        "P3: 新增 test_self_check.py (8 个用例)",
-        "P3: test_cli_integration.py 补充 self-check / prd-changed / plan-tweak / resume CLI 测试",
-        "测试总数: 103 → 115"
-      ]
-    },
-    {
-      "version": "0.8.0.0",
-      "date": "2026-06-18",
-      "changes": [
-        "PRD 变更正向触发：新增 --prd-changed 参数 + 三级影响分级（cosmetic/minor/major）",
-        "Plan 微调机制：新增 --plan-tweak 参数，Gate 2 执行中轻量微调 Plan",
-        "gate-enforcer.py 新增 prd-changed / plan-tweak 两个子命令",
-        "SKILL.md 按 Phase 拆分 + 路由分发：362行→252行，降低 ~31% token 消耗",
-        "新建 5 个 reference 文件（smart-inference/full-parameters/progress-format/error-output-format/knowledge-compounding）",
-        "新建 plan-tweak-workflow.md（TW1-TW4 完整流程）",
-        "prd-revision-workflow.md 嵌入正向触发入口 + 影响分级逻辑",
-        "change-propagation.md 新增 Plan 微调传播子条款",
-        "反模式规则 58 → 60 条（#59 PRD 变更不声明影响级别、#60 Plan 微调修改可验证项）",
-        "新增 qgw-init 技能：7 步交互式引导 + qgw-init.sh 非交互式脚本",
-        "新增集成测试框架：pytest ~103 用例覆盖 gate-enforcer.py 全部子命令",
-        "新增技能清单 manifest：skill-manifest-schema.json + generate-manifest.py + skill-protocol.md",
-        "新增垂直领域技能包框架：api-design-review + db-migration-gate",
-        "CI/CD 增强：quality-check.yml 新增 4 个 job + release.yml 发布自动化 + qgw-pr-check.yml",
-        "CONTRIBUTING.md 新增“提交新技能”章节 + 审核标准"
-      ]
-    },
-    {
-      "version": "0.7.1.0",
-      "date": "2026-06-18",
-      "changes": [
-        "Prompt 瘦身（-312行）：删除重复日志格式、抽离通用协议到 general-protocols.md、精简交互模板",
-        "Phase 2 全步骤 Guard 补全：15 个 artifact checker 覆盖 Gate1/Gate2/Debug/Audit",
-        "Phase 3 深度集成：Boundary Check、Schema 验证、反馈回路硬执行、self-check 子命令",
-        "verify-checkpoint.sh Check 8：引擎状态与验收数据一致性检查",
-        "Resume 完善：5 问题重启测试 + artifact 重验证 + RUNNING 步骤自动恢复",
-        "Skip 矩阵完善：--bug/--opt 模式 + 内容驱动 skip",
-        "README 新增开源致谢章节"
-      ]
-    },
-    {
-      "version": "0.7.0.0",
-      "date": "2026-06-18",
-      "changes": [
-        "确定性执行引擎（gate-enforcer.py）：Python 状态机 + Guard 检查，将步骤顺序/产出物检查/toolCallId验证从 prompt 指令提升为 if-else 机械强制",
-        "新增反模式 #58：gate-enforcer BLOCK 时禁止继续执行",
-        "SKILL.md 新增红线：gate-enforcer 返回 BLOCK 时继续执行",
-        "SKILL.md 新增合理化借口表条目：gate-enforcer 调用浪费 token",
-        "Gate 1/Gate 2 每个步骤追加引擎交互指令（enter/complete）",
-        "P1-check 升级为虚拟步骤 + 引擎 guard 聚合检查",
-        "P4/S4 complete 时引擎强制检查 toolCallId 非空且格式有效",
-        "--lite 模式 skip 矩阵由引擎 init 时确定，持久化后不可更改",
-        "health-check.sh 新增第 13 项检查：确定性引擎状态文件",
-        "project-config.md 新增 engine 配置节（enabled/strict_mode/state_file/checkpoint_dir）",
-        "反模式规则 57 → 58 条"
-      ]
-    },
-    {
-      "version": "0.6.0.0",
-      "date": "2026-06-18",
-      "changes": [
-        "文档全生命周期管理系统",
-        "新增 PRD 目录化规范：PRD 必须是目录，支持图片/表格/附件等多类型资产",
-        "新增全内容解析规则：Gate 1 P1 必须处理文字+图片+表格+附件",
-        "新增 PRD 修订工作流 RV1-RV5：提案→影响分析→人工审批→执行→下游同步",
-        "新增变更传播规则 CP-1~CP-5：禁止孤立修改，强制下游同步",
-        "Plan 结构重设计：按 PRD 章节分组（ch-X.X），共享基础设施分离",
-        "Report 生命周期集成：8 种报告嵌入工作流节点，强制注册到 INDEX",
-        "反模式追加 #49-#57（9 条新规则，总计 57 条）",
-        "acceptance-criteria-schema.json 增强：新增 chapter/prdSection/prdAssets 字段",
-        "强制迁移：发现旧格式 Plan 直接重构为章节式"
-      ]
-    },
-    {
-      "version": "0.5.0.0",
-      "date": "2026-06-18",
-      "changes": [
-        "版本号降级：Major 1→0，明确传达活跃开发期状态",
-        "采用 4 级版本号：Major.Minor.Patch.Iteration",
-        "合并 v1.0.0 + v1.1.0 所有功能到此版本",
-        "Major=0 表示架构尚未冻结，仍在大量开发中"
-      ]
-    },
-    {
-      "version": "1.1.0 (已合并至 0.5.0.0)",
-      "date": "2026-06-18",
-      "changes": [
-        "新增 --auto 智能推断模式：零参数触发，自动识别意图并建议参数",
-        "新增 Preset 预设包：quickfix/feature/hotfix/review/audit/minimal 6 个场景化快捷入口",
-        "新增 first-run-guide.md：首次使用引导 + 智能推断规则详解",
-        "渐进式披露重构 SKILL.md：快速开始 → 常用参数 → 全部参数 → 深度参考",
-        "安装脚本增加 --init 一键安装 + --dry-run 预览模式",
-        "错误输出人性化：反模式检测改为人类可读格式",
-        "skill-optimizer 新增 --optimize 参数式触发",
-        "支持自定义 Preset（.qgw/config.json presets 字段）"
-      ]
-    },
-    {
-      "version": "1.0.0 (已合并至 0.5.0.0)",
-      "date": "2026-06-18",
-      "changes": [
-        "初始开源发布",
-        "质量门禁工作流：需求→Plan→代码全链路验证",
-        "五层防线：验收标准提取 → PM顾问评议 → Plan撰写 → 架构师顾问评议 → 独立verifier验证",
-        "参数式触发：--gate1 / --gate2 / --all / --self / --analyze",
-        "模式支持：PRD / Bug / Optimization / Implementation / Audit / Debug",
-        "修饰参数：--strict / --lite / --incremental / --e2e / --fix",
-        "结构化需求澄清（多选题模式）",
-        "Boundary Enforcement（变更范围检查）",
-        "增量验证（--incremental）",
-        "Git Trailer 可追溯性",
-        "Cross-Artifact 一致性分析（--analyze）",
-        "E2E 行为验证（--e2e）",
-        "文档生命周期：Master Index + Session Summary + Plan 版本化",
-        "Knowledge Compounding 自进化机制",
-        "技能自动优化框架：rollout → score → bounded edit → gate 循环",
-        "项目开发规范技能模板（AI会话内生成）",
-        "多平台支持：Claude Code / Codex / OpenCode / MiMoCode / 通用"
+        "P0: 按 10× 精简/10× 能力蓝图重构：删除流程状态机（1718 行 gate-enforcer）、7 平台适配层、skill-optimizer、qgw-init、shared 模板、旧 governance 事件流运行时",
+        "P0: 新 gate/ 宿主强制门禁：PostToolUse(Write|Edit|MultiEdit|Bash) + 42 条内置规则（secrets/migration/api-compat/hygiene），三层发现，block 违规 exit 2",
+        "P0: 新 verify/ Stop 验证凭证：自动检测测试运行器（npm/go/pytest/tsc 或 .qgw/verify.json），失败阻断收工，结果落哈希链 .qgw/receipt.jsonl",
+        "P1: skills 收敛为 4 个（verify-before-done 清单 + 两个垂直门禁 + prd-parse 独立工具），新增 agents/verifier.md（结论必须引用 file:line）",
+        "P1: 新增 evals/ 消融基准（3 臂协议 + 10 场景，01=07 事故重放）——能力声明以测量为准",
+        "P2: hooks.json 改为宿主直调 node（去 .cmd 包装，mac/linux 可用）；CI/manifest/version 同步 1.0.0.0"
       ]
     }
   ]

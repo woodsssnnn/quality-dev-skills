@@ -20,47 +20,22 @@ jobs:
       - name: Parse version
         id: parse
         run: |
-          current=$(python3 -c "import json; d=json.load(open('version.json')); print(d['skills']['quality-gate-workflow']['version'])")
-          previous=$(git show HEAD~1:version.json 2>/dev/null | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['skills']['quality-gate-workflow']['version'])" 2>/dev/null || echo "none")
+          current=$(python3 -c "import json; d=json.load(open('version.json')); print(d['version'])")
+          previous=$(git show HEAD~1:version.json 2>/dev/null | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('version','none'))" 2>/dev/null || echo "none")
           echo "version=$current" >> "$GITHUB_OUTPUT"
           if [ "$current" != "$previous" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "Version changed: $previous -> $current"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "Version unchanged: $current"
           fi
-
-  validate-changelog:
-    name: Validate CHANGELOG
-    needs: detect-version-change
-    if: needs.detect-version-change.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Check CHANGELOG has version entry
+      - name: Validate changelog has the version entry
         run: |
-          version="${{ needs.detect-version-change.outputs.version }}"
-          failed=0
-          for skill_dir in skills/*/; do
-            changelog="$skill_dir/CHANGELOG.md"
-            if [ -f "$changelog" ]; then
-              if grep -q "$version" "$changelog"; then
-                echo "✅ $changelog contains version $version"
-              else
-                echo "❌ $changelog missing version $version"
-                failed=$((failed + 1))
-              fi
-            fi
-          done
-          if [ $failed -gt 0 ]; then
-            echo "❌ $failed CHANGELOG(s) missing version $version"
-            exit 1
-          fi
+          version="${{ steps.parse.outputs.version }}"
+          grep -q "$version" CHANGELOG.md || { echo "❌ CHANGELOG.md missing $version"; exit 1; }
 
   run-tests:
     name: Run Tests Before Release
-    needs: [detect-version-change, validate-changelog]
+    needs: detect-version-change
     if: needs.detect-version-change.outputs.changed == 'true'
     uses: ./.github/workflows/quality-check.yml
 

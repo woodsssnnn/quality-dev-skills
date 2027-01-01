@@ -21,13 +21,13 @@ jobs:
           base-branch: 'main'
 
   json-validation:
-    name: JSON Schema Validation
+    name: JSON Validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Validate JSON files
         run: |
-          for f in $(find . -name "*.json" -not -path "./node_modules/*"); do
+          for f in $(find . -name "*.json" -not -path "./.git/*"); do
             echo "Validating $f"
             python3 -c "import json; json.load(open('$f'))" || exit 1
           done
@@ -68,7 +68,7 @@ jobs:
       - name: Compile all Python files
         run: |
           errors=0
-          for f in $(find . -name "*.py" -not -path "./node_modules/*" -not -path "./.git/*"); do
+          for f in $(find . -name "*.py" -not -path "./.git/*"); do
             echo "Checking $f"
             python3 -m py_compile "$f" || errors=$((errors + 1))
           done
@@ -79,8 +79,7 @@ jobs:
           echo "✅ All Python files pass syntax check"
 
   unit-tests:
-    name: Unit Tests
-    needs: python-syntax
+    name: Unit Tests (pytest)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -88,82 +87,15 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install test dependencies
-        run: pip install -r skills/quality-gate-workflow/scripts/requirements-dev.txt
-      - name: Run unit tests
+      - name: Install pytest
+        run: pip install pytest
+      - name: Run vertical skill tests
         run: |
-          if [ -d "skills/quality-gate-workflow/scripts/tests" ]; then
-            python -m pytest skills/quality-gate-workflow/scripts/tests/ -v --tb=short
-          else
-            echo "No test directory found, skipping"
-          fi
+          (cd skills/db-migration-gate/scripts && python -m pytest tests/ -q)
+          (cd skills/api-design-review/scripts && python -m pytest tests/ -q)
 
-  smoke-tests:
-    name: Smoke Tests
-    needs: unit-tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Run gate-enforcer smoke test
-        run: |
-          if [ -f "skills/quality-gate-workflow/scripts/gate-enforcer.py" ]; then
-            python skills/quality-gate-workflow/scripts/gate-enforcer.py --help
-            python skills/quality-gate-workflow/scripts/gate-enforcer.py status 2>/dev/null || true
-            echo "✅ gate-enforcer.py smoke test passed"
-          else
-            echo "gate-enforcer.py not found, skipping"
-          fi
-
-  powershell-check:
-    name: PowerShell Syntax Check
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Validate PowerShell scripts
-        shell: pwsh
-        run: |
-          $files = Get-ChildItem -Path scripts -Filter "*.ps1" -Recurse
-          $errors = 0
-          foreach ($f in $files) {
-            $tokens = $null
-            $parseErrors = $null
-            $null = [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tokens, [ref]$parseErrors)
-            if ($parseErrors.Count -eq 0) {
-              Write-Host "  PASS $($f.Name)"
-            } else {
-              Write-Host "  FAIL $($f.Name): $($parseErrors[0].Message)"
-              $errors++
-            }
-          }
-          if ($errors -gt 0) { exit 1 }
-          Write-Host "✅ All PowerShell scripts pass syntax check"
-
-  domain-packs:
-    name: Domain Packs Validation
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Validate all domain packs
-        run: |
-          if [ -d domains ]; then
-            for d in domains/*/; do
-              echo "Validating $d"
-              python scripts/validate-domain-pack.py "$d"
-            done
-          else
-            echo "no domains/ directory, skipping"
-          fi
-
-  governance-tests:
-    name: Governance Runtime Tests
+  node-gate-tests:
+    name: Gate Runtime Tests (node)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -171,10 +103,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Run governance self-tests
-        run: |
-          node governance/tests/run-tests.js
-          node governance/hooks/integrity-check.js --self-test
+      - name: Run gate self-tests
+        run: node gate/tests/run-tests.js
 
   prd-parse-smoke:
     name: PRD Parse Smoke

@@ -1,0 +1,68 @@
+{
+  "id": "api-compat",
+  "version": "1.0.0",
+  "description": "API 兼容性门禁：盯住\"减法编辑\"——删除公开导出/路由/权限注解/校验约束即报警（removed 规则在 Edit/MultiEdit 的被删片段上匹配）。",
+  "appliesTo": {
+    "extensions": [".js", ".jsx", ".ts", ".tsx", ".py", ".java", ".go", ".sql"]
+  },
+  "rules": [
+    {
+      "id": "API-001",
+      "severity": "block",
+      "removed": true,
+      "pattern": "export\\s+(default\\s+)?(async\\s+)?(function|const|let|class|interface|type|enum)\\s+[A-Za-z_$][\\w$]*",
+      "message": "本次编辑删除了公开导出（export …）。请确认无下游调用方，或已发弃用版本并保留兼容别名。"
+    },
+    {
+      "id": "API-002",
+      "severity": "block",
+      "removed": true,
+      "pattern": "module\\.exports\\s*[.=]",
+      "message": "本次编辑删除了 module.exports 赋值。下游 require() 会拿到 undefined；请确认调用方已同步。"
+    },
+    {
+      "id": "API-003",
+      "severity": "block",
+      "removed": true,
+      "pattern": "@(app|router|server)\\.(get|post|put|delete|patch|all|use)\\s*\\(",
+      "message": "本次编辑删除了路由注册（app/router 的 get/post/put/delete…）。下游客户端将 404；请确认无调用方或已有版本化兼容路径。"
+    },
+    {
+      "id": "API-004",
+      "severity": "warn",
+      "removed": true,
+      "pattern": "@(GetMapping|PostMapping|PutMapping|DeleteMapping|PatchMapping|RequestMapping|route|app\\.route)\\b",
+      "message": "本次编辑删除了路由/映射声明。请确认该端点确应下线，且无调用方依赖。"
+    },
+    {
+      "id": "API-005",
+      "severity": "block",
+      "removed": true,
+      "pattern": "@(PreAuthorize|RolesAllowed|PermitAll|DenyAll|RequiresPermissions|Secured|permissions_required|login_required)\\b",
+      "message": "本次编辑删除了权限/认证注解。删除鉴权是安全回退；请确认调用链上有等价校验，否则恢复。"
+    },
+    {
+      "id": "API-006",
+      "severity": "warn",
+      "removed": true,
+      "pattern": "constraint\\s+\\w+\\s+(unique|check|primary\\s+key|foreign\\s+key)",
+      "flags": "i",
+      "message": "本次编辑删除了数据库约束。约束削弱需应用层等价校验兜底，请在变更说明中声明。"
+    },
+    {
+      "id": "API-007",
+      "severity": "warn",
+      "removed": true,
+      "pattern": "required\\s*[:=]\\s*true\\b",
+      "message": "本次编辑删除了 required 校验。字段从必填变可选会改变 API 契约；请确认下游已适配。"
+    },
+    {
+      "id": "API-008",
+      "severity": "block",
+      "removed": true,
+      "pattern": "def\\s+(get|set)_?[a-z][\\w]*(\\s*\\(|:)",
+      "flags": "i",
+      "message": "本次编辑删除了公开方法定义（def get_*/set_*）。调用方会直接报错；请确认无调用方或保留兼容签名。"
+    }
+  ]
+}

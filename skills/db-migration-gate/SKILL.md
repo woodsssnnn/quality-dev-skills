@@ -1,67 +1,38 @@
 ---
 name: db-migration-gate
-category: vertical
-allowed-tools:
-  - Read
-  - Grep
-  - Glob
-  - Bash
-description: "Use when reviewing database migration files for safety and convention compliance. Triggers on: --db-migration, migration review."
-triggers:
-  parameters:
-    - --db-migration
-  keywords:
-    - migration review
-    - db migration
-    - schema change
-    - alembic
-    - flyway
+description: "审查数据库迁移文件的安全性与约定符合度，防止不可逆 schema 变更进入生产。触发场景：迁移文件提交前、schema 变更评审、发布前检查。"
 metadata:
-  version: 0.9.0.0
-integration:
-  extends:
-    - quality-gate-workflow
-  extended_by: []
-  shares_artifacts_with:
-    - quality-gate-workflow
+  version: 1.0.0.0
 ---
 
 # 数据库迁移门禁
 
-检查数据库迁移文件是否符合安全规范和团队约定，防止危险 schema 变更进入生产环境。
+**核心原则**：安全优先（禁止无回滚方案的破坏性变更）、向后兼容（迁移须与旧代码并行运行）、可逆性（每个迁移必须有 down 脚本）。
 
-## 核心原则
+## 用法
 
-1. **安全优先** — 禁止无回滚方案的破坏性变更
-2. **向后兼容** — 迁移必须可安全地与旧代码并行运行
-3. **可逆性** — 每个迁移必须有对应的 down 脚本
+```bash
+python skills/db-migration-gate/scripts/check-migration-safety.py <migration-dir-or-file>
+```
 
-## 何时使用
-
-- 提交数据库迁移文件时
-- Code Review 中涉及 schema 变更
-- 发布前检查迁移文件安全性
-
-## 快速参考
-
-| 场景 | 做法 |
-|------|------|
-| 新增迁移文件 | 运行 `python scripts/check-migration-safety.py <migration-dir>` |
-| Review PR | 检查变更的迁移文件 |
-| 发布前 | 全量扫描迁移目录 |
+对迁移目录全量扫描；code review 时对变更的迁移文件运行。
 
 ## 检查项
 
 | # | 检查项 | 严重度 |
 |---|--------|--------|
-| 1 | DROP TABLE/COLUMN 需要确认标记 | ERROR |
-| 2 | 迁移文件必须有 down 脚本 | ERROR |
-| 3 | 大表 ALTER 需要分批执行 | WARN |
-| 4 | 索引命名遵循 `idx_{table}_{column}` 格式 | WARN |
-| 5 | 禁止在迁移中包含数据回填（大表） | ERROR |
-| 6 | 迁移文件命名包含时间戳 | ERROR |
+| 1 | DROP TABLE/COLUMN 需确认 + 回滚方案 | ERROR |
+| 2 | 迁移必须有 down 脚本 | ERROR |
+| 3 | 大表 ALTER 需分批执行 | WARN |
+| 4 | 索引命名 idx_{table}_{column} | WARN |
+| 5 | 禁止迁移中做大数据回填 | ERROR |
+| 6 | 迁移文件命名含时间戳 | ERROR |
+
+## 配套（宿主层）
+
+gate 规则集 `migration`（10 条）在 PostToolUse 写入瞬间已拦截不可逆 DDL 与无 WHERE 全表操作；
+本技能是流程层复核——写完后对整个迁移目录跑一遍脚本即可，无需重复读规则。
 
 ## 参考
 
-- [迁移约定](references/migration-conventions.md)
-- [垂直技能开发指南](../../shared/vertical-skill-guide.md)
+- [迁移约定](references/migration-conventions.md)（命名/确认标记/大表操作/回填规范）

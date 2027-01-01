@@ -1,0 +1,80 @@
+{
+  "id": "migration",
+  "version": "1.0.0",
+  "description": "数据库迁移安全门禁：不可逆 DDL 与无界数据操作即拦（对 .sql/.py 迁移脚本与 Bash 命令文本生效）。",
+  "appliesTo": {
+    "extensions": [".sql", ".py"],
+    "tools": ["bash"]
+  },
+  "rules": [
+    {
+      "id": "MIG-001",
+      "severity": "block",
+      "pattern": "\\bdrop\\s+table\\b",
+      "flags": "i",
+      "message": "DROP TABLE 是不可逆 DDL。确认：① 数据可丢或有备份；② 有配套 down 脚本；③ 在评审中声明回滚策略。三者缺一请改成 rename+延迟删除方案。"
+    },
+    {
+      "id": "MIG-002",
+      "severity": "block",
+      "pattern": "\\btruncate\\s+table\\b",
+      "flags": "i",
+      "message": "TRUNCATE 即清空全表。请确认可丢数据或有备份，并声明回滚策略。"
+    },
+    {
+      "id": "MIG-003",
+      "severity": "block",
+      "pattern": "\\bdrop\\s+(database|schema)\\b",
+      "flags": "i",
+      "message": "DROP DATABASE/SCHEMA 是最高危不可逆操作。必须证明有备份且评审通过，否则禁止执行。"
+    },
+    {
+      "id": "MIG-004",
+      "severity": "block",
+      "pattern": "alter\\s+table\\s+\\S+\\s+drop\\s+column",
+      "flags": "i",
+      "message": "ALTER TABLE … DROP COLUMN 不可逆。请改为 rename+保留旧列过渡（或确认数据可丢并声明回滚策略）。"
+    },
+    {
+      "id": "MIG-005",
+      "severity": "warn",
+      "pattern": "alter\\s+table\\s+\\S+\\s+(rename|change|modify)\\s+column",
+      "flags": "i",
+      "message": "列重命名/类型变更可能破坏旧代码兼容性。请确认与旧代码并行运行安全，或有迁移窗口。"
+    },
+    {
+      "id": "MIG-006",
+      "severity": "block",
+      "pattern": "\\b(delete\\s+from|update)\\s+[^\\s;]+(?![^;]{0,300}?\\bwhere\\b)[^;]*;",
+      "flags": "i",
+      "message": "疑似无 WHERE 的全表 UPDATE/DELETE。请补齐条件子句；确为全表操作的，必须显式声明影响范围与备份方案。"
+    },
+    {
+      "id": "MIG-007",
+      "severity": "warn",
+      "pattern": "\\bdrop\\s+index\\b",
+      "flags": "i",
+      "message": "删除索引可能造成线上查询性能回退。请确认查询计划影响后再执行。"
+    },
+    {
+      "id": "MIG-008",
+      "severity": "warn",
+      "pattern": "alter\\s+table\\s+\\S+\\s+drop\\s+(foreign\\s+key|constraint)",
+      "flags": "i",
+      "message": "删除外键/约束会削弱数据完整性保障。请确认应用层有等价校验。"
+    },
+    {
+      "id": "MIG-009",
+      "severity": "block",
+      "pattern": "op\\.(drop_table|drop_column)\\(",
+      "message": "alembic op.drop_table/drop_column 不可逆。请确认有配套 downgrade 或数据可丢，并在评审中声明回滚策略。"
+    },
+    {
+      "id": "MIG-010",
+      "severity": "warn",
+      "pattern": "\\brename\\s+table\\s+\\S+\\s+to\\b",
+      "flags": "i",
+      "message": "表重命名会断开依赖旧表名的视图/代码。请确认全部消费点已同步或保留兼容视图。"
+    }
+  ]
+}
