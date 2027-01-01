@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { spawnSync } = require('child_process');
+const { spawnSync, spawn } = require('child_process');
 const { loadRuleSets, matchRules } = require('../rules.js');
 const receipt = require('../../verify/receipt.js');
 
@@ -136,8 +136,41 @@ const projHit = matchRules(projSets, { tool: 'write', ext: '.js', filePath: '/p/
 check('project rule fires', projHit.some((v) => v.id === 'PROJ-001'));
 console.log('[5] 3-layer override OK');
 
-console.log('PASS ' + passed + ' / FAIL ' + failed);
-fs.rmSync(tmp, { recursive: true, force: true });
-fs.rmSync(projDir, { recursive: true, force: true });
-if (failed > 0) process.exit(1);
+/* ---- 6. MCP dashboard 服务器协议（stdio JSON-RPC 端到端） ---- */
+function testMcpServer() {
+  return new Promise((resolve) => {
+    const srv = spawn('node', [path.join(ROOT, 'mcp', 'dashboard-server.mjs')], { cwd: ROOT });
+    let out = '';
+    srv.stdout.on('data', (d) => { out += d; });
+    srv.stderr.on('data', () => {});
+    const send = (o) => srv.stdin.write(JSON.stringify(o) + '\n');
+    send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '0' } } });
+    send({ jsonrpc: '2.0', method: 'notifications/initialized' });
+    send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+    send({ jsonrpc: '2.0', id: 3, method: 'resources/read', params: { uri: 'ui://quality-dev-skills/panel.html' } });
+    setTimeout(() => send({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'gate_dashboard_get_data', arguments: {} } }), 150);
+    setTimeout(() => send({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'gate_verify_chain', arguments: {} } }), 350);
+    setTimeout(() => {
+      srv.kill();
+      let lines = [];
+      try { lines = out.trim().split('\n').map((l) => JSON.parse(l)); } catch (e) { /* ignore */ }
+      const byId = Object.fromEntries(lines.map((r) => [r.id, r.result]));
+      check('mcp initialize version', byId[1] && byId[1].serverInfo && byId[1].serverInfo.name === 'quality-dev-skills-gate-dashboard');
+      check('mcp tools listed', byId[2] && byId[2].tools && byId[2].tools.length === 2);
+      const html = byId[3] && byId[3].contents && byId[3].contents[0];
+      check('mcp panel.html served', html && html.mimeType === 'text/html' && html.text.length > 10000);
+      const d = byId[4] && byId[4].structuredContent;
+      check('mcp data tool', d && d.rules && d.rules.reduce((n, s) => n + s.rules.length, 0) === 42);
+      check('mcp chain tool', byId[5] && byId[5].content && typeof byId[5].content[0].text === 'string');
+      console.log('[6] MCP server protocol OK');
+      resolve();
+    }, 900);
+  });
+}
+testMcpServer().then(() => {
+  console.log('PASS ' + passed + ' / FAIL ' + failed);
+  fs.rmSync(tmp, { recursive: true, force: true });
+  fs.rmSync(projDir, { recursive: true, force: true });
+  if (failed > 0) process.exit(1);
+});
 

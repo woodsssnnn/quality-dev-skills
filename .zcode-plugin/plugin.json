@@ -1,16 +1,35 @@
 {
   "name": "quality-dev-skills",
-  "version": "1.0.0.0",
-  "description": "精简质量门禁插件：宿主强制 gate（PostToolUse 规则引擎，42 条内置规则：密钥/迁移/API 兼容/卫生）+ Stop 验证凭证（哈希链）+ 4 个精简技能 + verifier agent 模板 + 10 场景消融基准。整仓即插件、天然自包含。",
+  "version": "1.1.0.0",
+  "description": "精简质量门禁插件：宿主强制 gate（PostToolUse 规则引擎，42 条内置规则：密钥/迁移/API 兼容/卫生）+ Stop 验证凭证（哈希链）+ 4 个精简技能 + verifier agent 模板 + 10 场景消融基准 + 质量门禁可视化面板（MCP App）。",
   "description_i18n": {
-    "en": "Lean quality-gate plugin: host-enforced gate (PostToolUse rule engine, 42 built-in rules across secrets/migration/api-compat/hygiene) + Stop-hook verification receipts (hash-chained) + 4 lean skills + verifier agent template + 10-case ablation evals. The whole repo IS the plugin.",
-    "zh-CN": "精简质量门禁插件：宿主强制 gate（PostToolUse 规则引擎，42 条内置规则：密钥/迁移/API 兼容/卫生）+ Stop 验证凭证（哈希链）+ 4 个精简技能 + verifier agent 模板 + 10 场景消融基准。整仓即插件、天然自包含。"
+    "en": "Lean quality-gate plugin: host-enforced gate (PostToolUse rule engine, 42 built-in rules across secrets/migration/api-compat/hygiene) + Stop-hook verification receipts (hash-chained) + 4 lean skills + verifier agent template + 10-case ablation evals + Gate Dashboard MCP App (visual receipt chain / rules / evals panel).",
+    "zh-CN": "精简质量门禁插件：宿主强制 gate（PostToolUse 规则引擎，42 条内置规则：密钥/迁移/API 兼容/卫生）+ Stop 验证凭证（哈希链）+ 4 个精简技能 + verifier agent 模板 + 10 场景消融基准 + 质量门禁可视化面板（MCP App）。"
   },
   "author": { "name": "quality-dev-skills" },
   "license": "MIT",
   "homepage": "https://gitcode.com/songnan/quality-dev-skills",
-  "keywords": ["quality", "gate", "hooks", "skills", "verification", "receipt"],
+  "keywords": ["quality", "gate", "hooks", "skills", "verification", "receipt", "mcp-app", "dashboard"],
   "skills": "skills",
   "hooks": "hooks",
-  "agents": "agents"
+  "agents": "agents",
+  "mcpServers": {
+    "gate-dashboard": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${ZCODE_PLUGIN_ROOT}/mcp/dashboard-server.mjs"],
+      "cwd": "${ZCODE_PROJECT_DIR}"
+    }
+  },
+  "ui": {
+    "surfaces": [
+      {
+        "id": "gate-dashboard",
+        "title": { "en": "Gate Dashboard", "zh-CN": "质量门禁面板" },
+        "server": "gate-dashboard",
+        "resourceUri": "ui://quality-dev-skills/panel.html",
+        "availability": "session"
+      }
+    ]
+  }
 }

@@ -8,6 +8,12 @@ All notable changes to this project are documented here.
 
 ## Recent Releases
 
+### 1.1.0.0 (2027-01-01)
+
+- **质量门禁可视化面板**（ZCode MCP App）：凭证链时间线（哈希链完整性徽标 + 每次验证的命令/退出码/耗时）、42 条规则总览、消融结果、验证运行器四视图，主题自适应
+- 零依赖 MCP stdio 服务器复用 receipt.js 校验逻辑（单一事实源）；面板 UI 经官方 `@modelcontextprotocol/ext-apps` 离线 bundle（449KB）
+- 双清单接线：`.zcode-plugin` 含 `mcpServers` + `ui.surfaces`；`.claude-plugin` 含 `mcpServers`（`ui.surfaces` 为 ZCode 扩展）
+
 ### 1.0.0.0 (2027-01-01)
 
 - **10× 精简**：删除流程状态机（1,718 行 gate-enforcer）与全套流程产物机器、7 个平台适配层、

@@ -24,6 +24,10 @@ quality-dev-skills/
 │   └── tests/run-tests.js    #   自测（node gate/tests/run-tests.js）
 ├── verify/receipt.js         # Stop 钩子：检测测试运行器 → 执行 → 哈希链凭证 .qgw/receipt.jsonl
 ├── hooks/hooks.json          # PostToolUse(Edit|Write|MultiEdit|Bash) + Stop 装配
+├── mcp/
+│   ├── dashboard-server.mjs  # 质量门禁面板 MCP 服务器（零依赖 stdio，复用 receipt.js 校验）
+│   └── dist/panel.html       # 面板页面（构建产物，≤4MiB，离线 bundle）
+├── mcp-app/                  # 面板 UI 源码（ext-apps SDK + esbuild；npm run build 重建 dist）
 ├── agents/verifier.md        # 独立验证者模板（只读、只跑不改、结论必须带 file:line）
 ├── skills/                   # 4 个技能（模型面向面，合计 ~6KB）
 │   ├── verify-before-done/   #   完成前验证清单（≤300 词，清单非工作流）
@@ -48,6 +52,10 @@ quality-dev-skills/
   `.qgw/receipt.jsonl`（SHA-256 哈希链），`node verify/receipt.js --verify` 可核链
 - **事件流已移除** — 旧 0.9.x 的哈希链事件流/判题机/流程状态机已删；
   凭证链（receipt）承接其完整性职能
+- **可视化面板（MCP App）** — ZCode 会话面板：凭证链/规则/消融/运行器四视图；
+  服务器零依赖（mcp/dashboard-server.mjs），页面为官方 ext-apps 离线 bundle；
+  改 UI 后在 mcp-app/ 跑 `npm run build` 重新生成 mcp/dist/panel.html
+  （Claude Code 有 mcpServers 无 ui.surfaces——后者是 ZCode 扩展）
 - **evals 是证据层** — 任何"能力提升"声明以 `evals/` 三臂消融结果为准，
   没跑过消融就别说"改善了输出"
 

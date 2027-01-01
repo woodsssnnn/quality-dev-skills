@@ -1,20 +1,31 @@
 {
-  "version": "1.0.0.0",
+  "version": "1.1.0.0",
   "date": "2027-01-01",
-  "description": "精简质量门禁插件：宿主强制 gate + Stop 哈希链凭证 + 4 精简技能 + verifier 模板 + 消融基准",
+  "description": "精简质量门禁插件：宿主强制 gate + Stop 哈希链凭证 + 4 精简技能 + verifier 模板 + 消融基准 + 质量门禁可视化面板（MCP App）",
   "components": {
-    "gate": { "version": "1.0.0.0", "description": "宿主强制门禁（PostToolUse 规则引擎，42 条内置规则，三层发现）" },
-    "verify": { "version": "1.0.0.0", "description": "Stop 验证凭证（测试运行器自动检测 + SHA-256 哈希链 receipt）" },
-    "agents": { "version": "1.0.0.0", "description": "verifier 独立验证者模板" },
-    "evals": { "version": "1.0.0.0", "description": "3 臂消融协议 + 10 个场景（01=07 事故重放）" }
+    "gate": { "version": "1.1.0.0", "description": "宿主强制门禁（PostToolUse 规则引擎，42 条内置规则，三层发现）" },
+    "verify": { "version": "1.1.0.0", "description": "Stop 验证凭证（测试运行器自动检测 + SHA-256 哈希链 receipt）" },
+    "agents": { "version": "1.1.0.0", "description": "verifier 独立验证者模板" },
+    "evals": { "version": "1.1.0.0", "description": "3 臂消融协议 + 10 个场景（01=07 事故重放）" },
+    "mcp-dashboard": { "version": "1.1.0.0", "description": "质量门禁可视化面板（ZCode MCP App：凭证链/规则/消融/运行器）" }
   },
   "skills": {
-    "verify-before-done": { "version": "1.0.0.0", "description": "完成前验证清单" },
-    "db-migration-gate": { "version": "1.0.0.0", "description": "数据库迁移安全审查" },
-    "api-design-review": { "version": "1.0.0.0", "description": "API 设计审查门禁" },
-    "prd-parse": { "version": "1.0.0.0", "description": "原始需求文档 1:1 解析" }
+    "verify-before-done": { "version": "1.1.0.0", "description": "完成前验证清单" },
+    "db-migration-gate": { "version": "1.1.0.0", "description": "数据库迁移安全审查" },
+    "api-design-review": { "version": "1.1.0.0", "description": "API 设计审查门禁" },
+    "prd-parse": { "version": "1.1.0.0", "description": "原始需求文档 1:1 解析" }
   },
   "changelog": [
+    {
+      "version": "1.1.0.0",
+      "date": "2027-01-01",
+      "changes": [
+        "P0: 新增质量门禁可视化面板（ZCode MCP App）：凭证链时间线/42 条规则总览/消融结果/验证运行器四视图，主题自适应",
+        "P1: 零依赖 MCP stdio 服务器（mcp/dashboard-server.mjs），复用 receipt.js 哈希链校验单一事实源",
+        "P1: 面板 UI 经官方 ext-apps SDK 构建（mcp-app/ 源码 + esbuild 离线 bundle，449KB ≤ 4MiB 限制）",
+        "P2: 双清单接线（mcpServers + ui.surfaces）；Claude 清单含 mcpServers，ui.surfaces 为 ZCode 扩展"
+      ]
+    },
     {
       "version": "1.0.0.0",
       "date": "2027-01-01",

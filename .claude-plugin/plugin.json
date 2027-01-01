@@ -1,12 +1,20 @@
 {
   "name": "quality-dev-skills",
-  "version": "1.0.0.0",
-  "description": "Lean quality-gate plugin: host-enforced gate (PostToolUse rule engine, 42 built-in rules across secrets/migration/api-compat/hygiene) + Stop-hook verification receipts (hash-chained) + 4 lean skills + verifier agent template + 10-case ablation evals. The whole repo IS the plugin.",
+  "version": "1.1.0.0",
+  "description": "Lean quality-gate plugin: host-enforced gate (PostToolUse rule engine, 42 built-in rules across secrets/migration/api-compat/hygiene) + Stop-hook verification receipts (hash-chained) + 4 lean skills + verifier agent template + 10-case ablation evals + Gate Dashboard MCP App (visual receipt chain / rules / evals panel). The whole repo IS the plugin.",
   "author": { "name": "quality-dev-skills" },
   "license": "MIT",
   "homepage": "https://gitcode.com/songnan/quality-dev-skills",
-  "keywords": ["quality", "gate", "hooks", "skills", "verification", "receipt"],
+  "keywords": ["quality", "gate", "hooks", "skills", "verification", "receipt", "mcp-app", "dashboard"],
   "skills": "skills",
   "hooks": "hooks",
-  "agents": "agents"
+  "agents": "agents",
+  "mcpServers": {
+    "gate-dashboard": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/dashboard-server.mjs"],
+      "env": { "GATE_DASHBOARD": "1" }
+    }
+  }
 }

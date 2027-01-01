@@ -1,0 +1,16 @@
+{
+  "name": "quality-dev-skills-mcp-app",
+  "version": "1.1.0.0",
+  "private": "true",
+  "description": "Gate Dashboard MCP App UI 源码（构建产物由插件 MCP 服务器经 resource 提供）",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/app.js --bundle --format=iife --outfile=bundle.js --minify"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^0.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

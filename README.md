@@ -44,6 +44,13 @@
 
 配套 `agents/verifier.md`：独立验证者模板——只读、只跑不改、每条结论必须引用 file:line。
 
+### 可视化面板（ZCode MCP App，1.1.0+）
+
+装上插件后，ZCode 会话内可打开**质量门禁面板**：凭证链时间线（链完整性徽标 + 每次验证的
+命令/退出码/耗时/输出尾部）、42 条规则总览（block/warn 分级）、消融结果、当前工作区检测到的
+验证运行器。服务器零依赖（stdio），页面为官方 ext-apps SDK 离线 bundle，主题自适应。
+数据全部来自插件真实产物（`.qgw/receipt.jsonl`、`gate/rules/`、`evals/`）——面板不捏造数字。
+
 ## evals（证据层）
 
 **本插件没有任何 ablation 证据前，不声明"改善了输出"。** `evals/` 提供 3 臂消融协议
