@@ -28,7 +28,7 @@ assignees: ''
 
 - OS: [如 Windows 11 / macOS 14 / Ubuntu 22.04]
 - AI Agent 平台: [如 Claude Code / Cursor / MiMoCode / OpenCode]
-- 技能版本: [如 quality-gate-workflow v6.9]
+- 技能版本: [如 quality-dev-skills v1.0.0]
 
 ## 日志输出
 

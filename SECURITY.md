@@ -27,16 +27,15 @@ We credit reporters in release notes unless anonymity is requested.
 
 ## Scope Notes / 范围说明
 
-- The governance runtime is designed with **tamper-evidence, not tamper-proofing**:
-  the event stream uses a SHA-256 hash chain and the runtime verifies itself against
-  an install-time snapshot (`integrity-check.js --self-test`). An attacker with write
-  access to both can theoretically recompute them — treat host-level compromise as
-  out of scope.
+- The gate runtime is designed with **tamper-evidence, not tamper-proofing**:
+  verification receipts use a SHA-256 hash chain (`.qgw/receipt.jsonl`, `--verify` to
+  audit). An attacker with write access can theoretically recompute them — treat
+  host-level compromise as out of scope.
 - The repository enforces a **no-credentials policy**: secrets must never be committed
-  (CI-level banned-terms scan + `secret-leaks` runtime rule). Leaked credentials in
-  history should be rotated immediately, not merely deleted.
-- Domain packs are community-contributed and execute rules you configure — review a
-  pack's rule sets before enabling it (`python scripts/validate-domain-pack.py`).
+  (CI-level banned-terms scan + gate `secrets` rule set, blocked on write). Leaked
+  credentials in history should be rotated immediately, not merely deleted.
+- Third-party rule packs are community-contributed and execute rules you configure —
+  review a pack's rule sets before enabling it (plain JSON under `.qgw/packs/<pack>/rules/`).
 
 ## Disclosure Policy / 披露策略
 

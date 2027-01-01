@@ -1,16 +1,16 @@
 {
   "name": "quality-dev-skills",
-  "version": "0.9.0.3",
-  "description": "质量与治理全家桶——6 个技能（流程级质量门禁/PRD 1:1 解析/技能优化/初始化引导/两个垂直包）+ governance 代码门禁运行时（PostToolUse 声明式规则引擎/验证机器凭证/哈希链事件流/完整性自保护）+ 3 个中立 agent 模板。整仓即插件、天然自包含。",
+  "version": "1.0.0.0",
+  "description": "精简质量门禁插件：宿主强制 gate（PostToolUse 规则引擎，42 条内置规则：密钥/迁移/API 兼容/卫生）+ Stop 验证凭证（哈希链）+ 4 个精简技能 + verifier agent 模板 + 10 场景消融基准。整仓即插件、天然自包含。",
   "description_i18n": {
-    "en": "Quality & governance bundle — 6 skills (process-level quality gating, lossless PRD parsing, skill optimizer, init wizard, two vertical packs) plus the governance code-gating runtime (declarative PostToolUse rule engine, verification machine receipts, hash-chained event stream, integrity self-check) and 3 neutral agent templates. The whole repo IS the plugin: self-contained by design.",
-    "zh-CN": "质量与治理全家桶——6 个技能（流程级质量门禁/PRD 1:1 解析/技能优化/初始化引导/两个垂直包）+ governance 代码门禁运行时（PostToolUse 声明式规则引擎/验证机器凭证/哈希链事件流/完整性自保护）+ 3 个中立 agent 模板。整仓即插件、天然自包含。"
+    "en": "Lean quality-gate plugin: host-enforced gate (PostToolUse rule engine, 42 built-in rules across secrets/migration/api-compat/hygiene) + Stop-hook verification receipts (hash-chained) + 4 lean skills + verifier agent template + 10-case ablation evals. The whole repo IS the plugin.",
+    "zh-CN": "精简质量门禁插件：宿主强制 gate（PostToolUse 规则引擎，42 条内置规则：密钥/迁移/API 兼容/卫生）+ Stop 验证凭证（哈希链）+ 4 个精简技能 + verifier agent 模板 + 10 场景消融基准。整仓即插件、天然自包含。"
   },
   "author": { "name": "quality-dev-skills" },
   "license": "MIT",
   "homepage": "https://gitcode.com/songnan/quality-dev-skills",
-  "keywords": ["quality", "gate", "governance", "hooks", "skills", "workflow"],
+  "keywords": ["quality", "gate", "hooks", "skills", "verification", "receipt"],
   "skills": "skills",
   "hooks": "hooks",
-  "agents": "governance/agents"
+  "agents": "agents"
 }

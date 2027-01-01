@@ -9,20 +9,14 @@ allowed-tools:
   - Read
   - Bash(python *)
 metadata:
-  version: 0.9.0.0
-integration:
-  extends: []
-  extended_by: []
-  shares_artifacts_with:
-    - quality-gate-workflow
+  version: 1.0.0.0
 ---
 
 # PRD 原始文档解析
 
 把客户/业务方发来的原始需求文档（**pdf / doc / docx / xlsx / xls / html**）机械解析成
 1:1 Markdown——文字全量、表格保真、图片全部落盘。解析是纯机械步骤；功能点抽取、
-任务拆分、横切关注点识别是上层任务流程（如 quality-gate-workflow 的 Gate 1）的活，
-两层职责分离。
+任务拆分、横切关注点识别属于上层任务流程，两层职责分离。
 
 ## 用法
 

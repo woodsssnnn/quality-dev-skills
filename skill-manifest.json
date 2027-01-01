@@ -1,147 +1,57 @@
 {
-  "generated_at": "2026-10-19T09:26:37Z",
-  "generator_version": "0.9.0.0",
+  "generated_at": "2027-01-01T12:46:59Z",
+  "generator_version": "1.0.0.0",
   "skills": [
     {
       "id": "api-design-review",
-      "version": "0.8.0.1",
+      "version": "1.0.0.0",
       "path": "skills/api-design-review",
-      "description": "REST API 设计审查：检查 URL 命名、HTTP 方法、响应码、分页和 OpenAPI 一致性",
-      "category": "vertical",
-      "triggers": {
-        "parameters": [
-          "--api-review"
-        ],
-        "keywords": [
-          "API review",
-          "REST convention",
-          "endpoint design",
-          "OpenAPI"
-        ]
-      },
-      "inputs": {
-        "required": [
-          "OpenAPI spec 文件（JSON）或路由定义文件"
-        ],
-        "optional": [
-          "--routes 模式标记"
-        ]
-      },
-      "outputs": {
-        "artifacts": [],
-        "side_effects": [
-          "控制台输出检查结果"
-        ]
-      },
+      "description": "审查 REST API 设计的规范符合度：URL 命名、HTTP 方法、响应码、分页与 OpenAPI 一致性。触发场景：新增/修改 endpoint、API 评审、spec 与实现一致性检查。",
+      "category": "quality-assurance",
       "dependencies": {
         "runtime": [
           "python>=3.8"
         ],
-        "skills": [
-          "quality-gate-workflow"
-        ],
+        "skills": [],
         "tools": [
           "Read",
-          "Bash"
+          "Bash",
+          "Grep"
         ]
       },
-      "compatibility": {
-        "min_version": "0.5.0.0",
-        "platforms": [
-          "claude-code",
-          "codex",
-          "opencode",
-          "minocode",
-          "general"
-        ]
-      },
-      "integration_points": {
-        "extends": [
-          "quality-gate-workflow"
-        ],
-        "extended_by": [],
-        "shares_artifacts_with": [
-          "quality-gate-workflow"
-        ]
+      "outputs": {
+        "artifacts": [],
+        "side_effects": []
       }
     },
     {
       "id": "db-migration-gate",
-      "version": "0.8.0.1",
+      "version": "1.0.0.0",
       "path": "skills/db-migration-gate",
-      "description": "数据库迁移门禁：检查迁移文件安全性，防止危险 schema 变更进入生产环境",
-      "category": "vertical",
-      "triggers": {
-        "parameters": [
-          "--db-migration"
-        ],
-        "keywords": [
-          "migration review",
-          "db migration",
-          "schema change",
-          "alembic",
-          "flyway"
-        ]
-      },
-      "inputs": {
-        "required": [
-          "迁移文件目录或文件路径"
-        ],
-        "optional": [
-          "--strict"
-        ]
-      },
-      "outputs": {
-        "artifacts": [],
-        "side_effects": [
-          "控制台输出检查结果"
-        ]
-      },
+      "description": "审查数据库迁移文件的安全性与约定符合度，防止不可逆 schema 变更进入生产。触发场景：迁移文件提交前、schema 变更评审、发布前检查。",
+      "category": "quality-assurance",
       "dependencies": {
         "runtime": [
           "python>=3.8"
         ],
-        "skills": [
-          "quality-gate-workflow"
-        ],
+        "skills": [],
         "tools": [
           "Read",
-          "Bash"
+          "Bash",
+          "Grep"
         ]
       },
-      "compatibility": {
-        "min_version": "0.5.0.0",
-        "platforms": [
-          "claude-code",
-          "codex",
-          "opencode",
-          "minocode",
-          "general"
-        ]
-      },
-      "integration_points": {
-        "extends": [
-          "quality-gate-workflow"
-        ],
-        "extended_by": [],
-        "shares_artifacts_with": [
-          "quality-gate-workflow"
-        ]
+      "outputs": {
+        "artifacts": [],
+        "side_effects": []
       }
     },
     {
       "id": "prd-parse",
-      "version": "0.9.0.0",
+      "version": "1.0.0.0",
       "path": "skills/prd-parse",
       "description": "|-",
-      "name": "prd-parse",
-      "category": "document-processing",
-      "summary": "原始需求文档 1:1 解析（pdf/doc/docx/xlsx/xls/html → Markdown，文字全量/表格保真/图片落盘/manifest 明示边界）",
-      "entry": "SKILL.md",
-      "scripts": [
-        "scripts/prd_parse.py"
-      ],
-      "evaluations": 3,
+      "category": "quality-assurance",
       "dependencies": {
         "runtime": [
           "python>=3.8"
@@ -154,70 +64,17 @@
       }
     },
     {
-      "id": "qgw-init",
-      "version": "0.9.0.1",
-      "path": "skills/qgw-init",
-      "description": "|-",
+      "id": "verify-before-done",
+      "version": "1.0.0.0",
+      "path": "skills/verify-before-done",
+      "description": "声明完成前必须执行的清单：跑出机器凭证、派独立审查者引用 file:line 证明变更正确。触发场景：声明任务完成、说'做完了'、准备收工前。",
       "category": "quality-assurance",
       "dependencies": {
-        "runtime": [
-          "bash"
-        ],
+        "runtime": [],
         "skills": [],
         "tools": [
-          "Read",
-          "Bash",
-          "Grep"
+          "Read"
         ]
-      },
-      "outputs": {
-        "artifacts": [],
-        "side_effects": []
-      }
-    },
-    {
-      "id": "quality-gate-workflow",
-      "version": "0.9.0.0",
-      "path": "skills/quality-gate-workflow",
-      "description": "|-",
-      "category": "quality-assurance",
-      "dependencies": {
-        "runtime": [
-          "bash",
-          "python>=3.8"
-        ],
-        "skills": [],
-        "tools": [
-          "Read",
-          "Bash",
-          "Grep"
-        ]
-      },
-      "outputs": {
-        "artifacts": [],
-        "side_effects": []
-      }
-    },
-    {
-      "id": "skill-optimizer",
-      "version": "0.9.0.0",
-      "path": "skills/skill-optimizer",
-      "description": "Use when optimizing existing skill quality by best-practice rules",
-      "category": "quality-assurance",
-      "dependencies": {
-        "runtime": [
-          "python>=3.8"
-        ],
-        "skills": [],
-        "tools": [
-          "Read",
-          "Bash",
-          "Grep"
-        ]
-      },
-      "outputs": {
-        "artifacts": [],
-        "side_effects": []
       }
     }
   ]

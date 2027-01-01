@@ -1,42 +1,34 @@
-# 安装 Quality Dev Skills
+# 安装
 
-以下步骤面向 AI Agent。请按顺序执行。
+## 方式一：插件市场（推荐，整仓即插件）
 
-## Step 0: 克隆仓库
+ZCode / Claude Code → "添加插件市场" → 填仓库地址（GitHub/GitCode 均可）：
+
+```
+woodsssnnn/quality-dev-skills
+```
+
+装上即得：PostToolUse 门禁 + Stop 验证凭证 + 4 技能 + verifier agent。
+hooks 由插件机制自动装配（`hooks/hooks.json`），无需任何安装脚本。
+
+## 方式二：脚本软链（无插件机制的宿主）
 
 ```bash
 git clone https://gitcode.com/songnan/quality-dev-skills.git ~/quality-dev-skills
 cd ~/quality-dev-skills
-```
-
-## Step 1: 安装技能
-
-### Linux / macOS / Git Bash
-
-```bash
 bash scripts/install.sh
 ```
 
-### Windows PowerShell
+软链 `skills/` 下 4 个技能到 `~/.agents/skills/`，源文件修改立即生效。
+注意：此方式只装技能，不带 hooks 门禁——需要宿主强制层请走插件市场。
 
-```powershell
-.\scripts\install.ps1
-```
-
-## Step 2: 验证安装
-
-检查以下目录存在且包含 `SKILL.md`：
-
-- `~/.agents/skills/quality-gate-workflow/SKILL.md`
-- `~/.agents/skills/skill-optimizer/SKILL.md`
+## 验证
 
 ```bash
-ls -la ~/.agents/skills/
+ls ~/.agents/skills/ | grep -E "verify-before-done|db-migration-gate|api-design-review|prd-parse"
+node <仓库路径>/gate/tests/run-tests.js   # gate 引擎自测（可选）
 ```
 
-## Step 3: 告知用户
+## 更新
 
-- 安装了哪些技能
-- 安装位置（`~/.agents/skills/`，软链接方式）
-- 如何使用（技能会在 AI Agent 对话中自动触发）
-- 如何更新（`git pull` 后无需重装，源文件修改立即生效）
+插件市场安装：更新插件即可。脚本安装：`git pull` 后源文件修改立即生效（软链）。

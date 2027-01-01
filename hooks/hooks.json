@@ -1,37 +1,14 @@
 {
-  "description": "根插件 hook 适配层——实现唯一原则：本文件只做注册转发，全部指向 governance/hooks/ 下的实现（governance 作为独立插件分发时同批脚本不重复执行）。已知边界：命令为 .cmd 包装（Windows 优先）；mac/linux 下技能与 agents 可用，hooks 跨平台适配见 platforms/zcode/AGENTS.md。",
+  "description": "精简门禁装配：PostToolUse(Write|Edit|MultiEdit|Bash) 规则门禁（block 违规 exit 2 完全由宿主强制执行，模型不可绕过）+ Stop 验证凭证（有未验证改动时自动跑测试运行器，失败阻断收工）。命令由宿主做 ${CLAUDE_PLUGIN_ROOT} 替换后经 node 直调仓库内脚本——不写引号（Windows 引号内变量不展开的坑已记录），插件缓存路径不含空格；mac/linux 同样可用。",
   "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/governance/hooks/integrity-check.cmd",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
-        "matcher": "Edit|Write|Bash|Read",
+        "matcher": "Write|Edit|MultiEdit|Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/governance/hooks/run-checks.cmd",
+            "command": "node ${CLAUDE_PLUGIN_ROOT}/gate/run-checks.js",
             "timeout": 30
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "matcher": ".*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/governance/hooks/prompt-inject.cmd",
-            "timeout": 10
           }
         ]
       }
@@ -41,9 +18,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/governance/hooks/turn-stats.cmd",
-            "timeout": 10
-          }
+            "command": "node ${CLAUDE_PLUGIN_ROOT}/verify/receipt.js --on-stop",
+            "timeout": 300
+            }
         ]
       }
     ]
