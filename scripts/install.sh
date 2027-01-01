@@ -17,7 +17,6 @@ REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 TARGET="$HOME/.agents/skills"
 
 DRY_RUN=false
-SKILLS=()
 for arg in "$@"; do
   case "$arg" in
     --update|-u) : ;;
@@ -26,7 +25,7 @@ for arg in "$@"; do
       echo "Usage: bash scripts/install.sh [skills...] [--update] [--dry-run]"
       exit 0
       ;;
-    *) SKILLS+=("$arg") ;;
+    *) : ;;
   esac
 done
 
